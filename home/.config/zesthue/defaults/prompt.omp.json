@@ -1,0 +1,10 @@
+{
+  "version": 4,
+  "extends": "~/.config/zesthue/prompt.omp.json",
+  "palette": {
+    "os": "#91a3c4",
+    "user": "#39e7ff",
+    "path": "#ff4fa3",
+    "git": "#ba9aff"
+  }
+}

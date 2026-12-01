@@ -1,0 +1,41 @@
+[
+  {
+    "output": "DP-2",
+    "include": [
+      "./bar-common.jsonc"
+    ],
+    "hyprland/workspaces": {
+      "on-scroll-up": "hyprctl eval 'local m = hl.get_monitor(\"DP-2\"); if m then local w = m.active_workspace; local n = tonumber(w and w.name); local target = 6; if n and n >= 4 and n <= 6 then target = 4 + ((n - 4 + (-1)) % 3) end; m:set_workspace(target) end'",
+      "on-scroll-down": "hyprctl eval 'local m = hl.get_monitor(\"DP-2\"); if m then local w = m.active_workspace; local n = tonumber(w and w.name); local target = 4; if n and n >= 4 and n <= 6 then target = 4 + ((n - 4 + (1)) % 3) end; m:set_workspace(target) end'",
+      "tooltips": {
+        "default": "Left monitor · workspace {name}\nScroll to cycle 4–6"
+      }
+    }
+  },
+  {
+    "output": "DP-3",
+    "include": [
+      "./bar-common.jsonc"
+    ],
+    "hyprland/workspaces": {
+      "on-scroll-up": "hyprctl eval 'local m = hl.get_monitor(\"DP-3\"); if m then local w = m.active_workspace; local n = tonumber(w and w.name); local target = 3; if n and n >= 1 and n <= 3 then target = 1 + ((n - 1 + (-1)) % 3) end; m:set_workspace(target) end'",
+      "on-scroll-down": "hyprctl eval 'local m = hl.get_monitor(\"DP-3\"); if m then local w = m.active_workspace; local n = tonumber(w and w.name); local target = 1; if n and n >= 1 and n <= 3 then target = 1 + ((n - 1 + (1)) % 3) end; m:set_workspace(target) end'",
+      "tooltips": {
+        "default": "Center monitor · workspace {name}\nScroll to cycle 1–3"
+      }
+    }
+  },
+  {
+    "output": "DP-1",
+    "include": [
+      "./bar-common.jsonc"
+    ],
+    "hyprland/workspaces": {
+      "on-scroll-up": "hyprctl eval 'local m = hl.get_monitor(\"DP-1\"); if m then local w = m.active_workspace; local n = tonumber(w and w.name); local target = 9; if n and n >= 7 and n <= 9 then target = 7 + ((n - 7 + (-1)) % 3) end; m:set_workspace(target) end'",
+      "on-scroll-down": "hyprctl eval 'local m = hl.get_monitor(\"DP-1\"); if m then local w = m.active_workspace; local n = tonumber(w and w.name); local target = 7; if n and n >= 7 and n <= 9 then target = 7 + ((n - 7 + (1)) % 3) end; m:set_workspace(target) end'",
+      "tooltips": {
+        "default": "Right monitor · workspace {name}\nScroll to cycle 7–9"
+      }
+    }
+  }
+]

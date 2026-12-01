@@ -1,0 +1,42 @@
+{
+  "custom/distro": {
+    "format": "\uf385",
+    "tooltip": false,
+    "on-click": "rofi -show drun"
+  },
+  "custom/terminal": {
+    "format": "\udb80\udd8d",
+    "on-click": "kitty",
+    "tooltip": false
+  },
+  "custom/code": {
+    "format": "\udb82\ude1e",
+    "on-click": "code",
+    "tooltip": false
+  },
+  "custom/obsidian": {
+    "format": "\udb83\ude55",
+    "on-click": "obsidian",
+    "tooltip": false
+  },
+  "custom/office": {
+    "format": "\udb80\udfc6",
+    "on-click": "onlyoffice-desktopeditors",
+    "tooltip": false
+  },
+  "custom/files": {
+    "format": "\uf07b",
+    "on-click": "thunar",
+    "tooltip": false
+  },
+  "custom/spotify": {
+    "format": "\uf1bc",
+    "on-click": "spotify",
+    "tooltip": false
+  },
+  "custom/browser": {
+    "format": "\ue658",
+    "on-click": "brave",
+    "tooltip": false
+  }
+}

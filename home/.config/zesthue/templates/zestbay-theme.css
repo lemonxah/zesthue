@@ -1,0 +1,71 @@
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: {{colors.surface_container_lowest.dark.hex}};
+    --bg-panel: {{colors.surface_container_low.dark.hex}};
+    --bg-surface: {{colors.surface_container.dark.hex}};
+    --bg-menu: {{colors.surface_container_high.dark.hex}};
+    --bg-raised: {{colors.surface_container_high.dark.hex}};
+    --bg-inset: {{colors.surface_container_lowest.dark.hex}};
+    --bg-hover: {{colors.surface_container_high.dark.hex}};
+    --bg-subtle: {{colors.surface_container_highest.dark.hex}};
+    --border-strong: {{colors.outline_variant.dark.hex}};
+    --border-hairline: {{colors.surface_container_highest.dark.hex}};
+    --border-panel: {{colors.surface_container_high.dark.hex}};
+    --grid-dot: {{colors.outline_variant.dark.hex}};
+    --text-primary: {{colors.on_surface.dark.hex}};
+    --text-strong: {{colors.on_surface.dark.hex}};
+    --text-secondary: {{colors.on_surface_variant.dark.hex}};
+    --text-icon: {{colors.on_surface_variant.dark.hex}};
+    --text-muted: {{colors.outline.dark.hex}};
+    --text-disabled: {{colors.outline.dark.rgba | set_alpha: 0.7}};
+    --text-on-accent: {{colors.on_primary.dark.hex}};
+    --text-destructive: {{colors.error.dark.hex}};
+    --accent: {{colors.primary.dark.hex}};
+    --accent-hover: {{colors.primary_fixed.dark.hex}};
+    --sig-audio: {{colors.blue.dark.hex}};
+    --sig-midi: {{colors.magenta.dark.hex}};
+    --sig-video: {{colors.yellow.dark.hex}};
+    --cat-hardware: {{colors.cyan.dark.hex}};
+    --cat-virtual: {{colors.blue.dark.hex}};
+    --cat-app: {{colors.tertiary.dark.hex}};
+    --cat-plugin: {{colors.secondary.dark.hex}};
+    --cat-midi: {{colors.magenta.dark.hex}};
+    --cat-subgraph: {{colors.green.dark.hex}};
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg-canvas: {{colors.surface_container_high.light.hex}};
+    --bg-panel: {{colors.surface_container_low.light.hex}};
+    --bg-surface: {{colors.surface_container_lowest.light.hex}};
+    --bg-menu: {{colors.surface_container_lowest.light.hex}};
+    --bg-raised: {{colors.surface_container_lowest.light.hex}};
+    --bg-inset: {{colors.surface_container_lowest.light.hex}};
+    --bg-hover: {{colors.surface_container.light.hex}};
+    --bg-subtle: {{colors.surface_container.light.hex}};
+    --border-strong: {{colors.outline_variant.light.hex}};
+    --border-hairline: {{colors.surface_container_highest.light.hex}};
+    --border-panel: {{colors.surface_container_highest.light.hex}};
+    --grid-dot: {{colors.outline_variant.light.hex}};
+    --text-primary: {{colors.on_surface.light.hex}};
+    --text-strong: {{colors.on_surface.light.hex}};
+    --text-secondary: {{colors.on_surface_variant.light.hex}};
+    --text-icon: {{colors.on_surface_variant.light.hex}};
+    --text-muted: {{colors.outline.light.hex}};
+    --text-disabled: {{colors.outline.light.rgba | set_alpha: 0.7}};
+    --text-on-accent: {{colors.on_primary.light.hex}};
+    --text-destructive: {{colors.error.light.hex}};
+    --accent: {{colors.primary.light.hex}};
+    --accent-hover: {{colors.on_primary_fixed_variant.light.hex}};
+    --sig-audio: {{colors.blue.light.hex}};
+    --sig-midi: {{colors.magenta.light.hex}};
+    --sig-video: {{colors.yellow.light.hex}};
+    --cat-hardware: {{colors.cyan.light.hex}};
+    --cat-virtual: {{colors.blue.light.hex}};
+    --cat-app: {{colors.tertiary.light.hex}};
+    --cat-plugin: {{colors.secondary.light.hex}};
+    --cat-midi: {{colors.magenta.light.hex}};
+    --cat-subgraph: {{colors.green.light.hex}};
+  }
+}

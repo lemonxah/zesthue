@@ -1,0 +1,37 @@
+@import "config.rasi"
+
+window {
+    width: 2000px;
+    padding: 18px;
+}
+mainbox {
+    spacing: 14px;
+    children: [ inputbar, listview ];
+}
+entry {
+    placeholder: "Search wallpapers...";
+}
+listview {
+    columns: 8;
+    lines: 4;
+    flow: horizontal;
+    spacing: 12px;
+    fixed-height: true;
+    fixed-columns: true;
+    cycle: true;
+}
+element {
+    orientation: vertical;
+    padding: 10px;
+    spacing: 8px;
+    border-radius: 10px;
+    children: [ element-icon, element-text ];
+}
+element-icon {
+    size: 240px;
+    horizontal-align: 0.5;
+}
+element-text {
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}

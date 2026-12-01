@@ -1,0 +1,10 @@
+{
+  "version": 4,
+  "extends": "~/.config/zesthue/prompt.omp.json",
+  "palette": {
+    "os": "{{colors.on_surface_variant.default.hex}}",
+    "user": "{{colors.primary.default.hex}}",
+    "path": "{{colors.tertiary.default.hex}}",
+    "git": "{{colors.secondary.default.hex}}"
+  }
+}

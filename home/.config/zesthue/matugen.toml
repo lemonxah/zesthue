@@ -1,0 +1,69 @@
+[config]
+
+[config.custom_colors]
+green = "#5ef0bb"
+yellow = "#ffd580"
+red = "#ff5c86"
+blue = "#65a8ff"
+magenta = "#d68aff"
+cyan = "#39e7ff"
+
+[templates.hyprland]
+input_path = "~/.config/zesthue/templates/palette.lua"
+output_path = "~/.config/hypr/palette.lua"
+
+[templates.waybar]
+input_path = "~/.config/zesthue/templates/palette.css"
+output_path = "~/.config/waybar/tokens/palette.css"
+
+[templates.rofi]
+input_path = "~/.config/zesthue/templates/palette.rasi"
+output_path = "~/.config/rofi/palette.rasi"
+
+[templates.kitty]
+input_path = "~/.config/zesthue/templates/kitty-theme.conf"
+output_path = "~/.config/kitty/kitty-theme.conf"
+
+[templates.fastfetch]
+input_path = "~/.config/zesthue/templates/fastfetch.jsonc"
+output_path = "~/.config/fastfetch/config.jsonc"
+
+[templates.prompt]
+input_path = "~/.config/zesthue/templates/prompt.omp.json"
+output_path = "~/.config/ohmyposh/zesthue.omp.json"
+
+[templates.eza]
+input_path = "~/.config/zesthue/templates/eza-theme.yml"
+output_path = "~/.config/eza/theme.yml"
+
+[templates.swaync]
+input_path = "~/.config/zesthue/templates/swaync-palette.css"
+output_path = "~/.config/swaync/tokens/palette.css"
+
+[templates.gtk3_dark]
+input_path = "~/.config/zesthue/templates/gtk-dark.css"
+output_path = "~/.config/gtk-3.0/zesthue-dark.css"
+
+[templates.gtk3_light]
+input_path = "~/.config/zesthue/templates/gtk-light.css"
+output_path = "~/.config/gtk-3.0/zesthue-light.css"
+
+[templates.gtk4_dark]
+input_path = "~/.config/zesthue/templates/gtk-dark.css"
+output_path = "~/.config/gtk-4.0/zesthue-dark.css"
+
+[templates.gtk4_light]
+input_path = "~/.config/zesthue/templates/gtk-light.css"
+output_path = "~/.config/gtk-4.0/zesthue-light.css"
+
+[templates.accent]
+input_path = "~/.config/zesthue/templates/accent.txt"
+output_path = "~/.local/state/zesthue/accent"
+
+[templates.swayimg]
+input_path = "~/.config/zesthue/templates/swayimg-colors.lua"
+output_path = "~/.config/swayimg/colors.lua"
+
+[templates.zestbay]
+input_path = "~/.config/zesthue/templates/zestbay-theme.css"
+output_path = "~/.config/zestbay/themes/zesthue.css"

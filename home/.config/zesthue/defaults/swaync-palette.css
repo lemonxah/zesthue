@@ -1,0 +1,26 @@
+* {
+  --bg-panel: rgba(11, 16, 33, 0.96);
+  --bg-widget: rgba(23, 32, 54, 0.96);
+  --bg-tile: rgba(15, 23, 42, 0.97);
+  --bg-tile-hover: rgba(29, 42, 69, 0.98);
+  --bg-critical: rgba(55, 13, 37, 0.97);
+  --bg-critical-hover: rgba(78, 20, 52, 0.98);
+  --border-critical: rgba(255, 79, 163, 0.7);
+  --shadow-critical: rgba(255, 79, 163, 0.12);
+  --btn-on: #39e7ff;
+  --btn-off: #a6b6d3;
+  --accent: #39e7ff;
+  --accent-hover: rgba(57, 231, 255, 0.25);
+  --accent-dim: rgba(57, 231, 255, 0.12);
+  --accent-glow: rgba(124, 133, 245, 0.4);
+  --hover-dim: #293855;
+  --border-subtle: rgba(110, 141, 191, 0.22);
+  --border-glass: rgba(57, 231, 255, 0.4);
+  --border-popup: rgba(255, 255, 255, 0.1);
+  --text-primary: #dde7ff;
+  --text-secondary: #a6b6d3;
+  --text-dim: #91a3c4;
+  --text-hover: #f0f5ff;
+  --close-hover: rgba(255, 110, 120, 0.95);
+  --close-hover-bg: rgba(255, 80, 100, 0.18);
+}

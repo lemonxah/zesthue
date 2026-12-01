@@ -1,0 +1,11 @@
+{
+  "custom/focus-mode": {
+    "exec": "$HOME/.local/bin/focus-mode status",
+    "return-type": "json",
+    "format": "{}",
+    "interval": 30,
+    "signal": 9,
+    "on-click": "$HOME/.local/bin/focus-mode toggle",
+    "tooltip": true
+  }
+}

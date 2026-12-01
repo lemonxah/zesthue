@@ -1,0 +1,349 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/zesthue"
+thumb_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zesthue/thumbs"
+rice_dir="$config_home/zesthue"
+
+WALLPAPER_DIRS=("$HOME/Pictures/Wallpapers")
+MATUGEN_SCHEME="scheme-vibrant"
+FIT_MODE="cover"
+AUTO_THEME=1
+if [[ -f "$rice_dir/wallpaper.conf" ]]; then
+    source "$rice_dir/wallpaper.conf"
+fi
+
+hyprpaper_conf="$config_home/hypr/hyprpaper.conf"
+current_file="$state_dir/current"
+palette_targets=(
+    "palette.lua:$config_home/hypr/palette.lua"
+    "palette.css:$config_home/waybar/tokens/palette.css"
+    "palette.rasi:$config_home/rofi/palette.rasi"
+    "kitty-theme.conf:$config_home/kitty/kitty-theme.conf"
+    "fastfetch.jsonc:$config_home/fastfetch/config.jsonc"
+    "prompt.omp.json:$config_home/ohmyposh/zesthue.omp.json"
+    "eza-theme.yml:$config_home/eza/theme.yml"
+    "swaync-palette.css:$config_home/swaync/tokens/palette.css"
+    "gtk-dark.css:$config_home/gtk-3.0/zesthue-dark.css"
+    "gtk-light.css:$config_home/gtk-3.0/zesthue-light.css"
+    "gtk-dark.css:$config_home/gtk-4.0/zesthue-dark.css"
+    "gtk-light.css:$config_home/gtk-4.0/zesthue-light.css"
+    "swayimg-colors.lua:$config_home/swayimg/colors.lua"
+    "zestbay-theme.css:$config_home/zestbay/themes/zesthue.css"
+    "accent.txt:$state_dir/accent"
+)
+papirus_dir=/usr/share/icons/Papirus
+icon_dir="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
+icon_sizes=(16x16 22x22 24x24 32x32 48x48 64x64)
+papirus_colours="adwaita 93c0ea
+black 4f4f4f
+bluegrey 607d8b
+blue 5294e2
+breeze 57b8ec
+brown ae8e6c
+carmine a30002
+cyan 00bcd4
+darkcyan 45abb7
+deeporange eb6637
+green 87b158
+grey 8e8e8e
+indigo 5c6bc0
+magenta ca71df
+nordic 81a1c1
+orange ee923a
+palebrown d1bfae
+paleorange eeca8f
+pink f06292
+red e25252
+teal 16a085
+violet 7e57c2
+white e4e4e4
+yellow f9bd30"
+
+notify() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a Wallpaper "$@" || true
+    fi
+}
+
+die() {
+    notify -u critical "Wallpaper" "$1"
+    printf 'zesthue: %s\n' "$1" >&2
+    exit 1
+}
+
+usage() {
+    printf 'Usage: %s pick | random | set FILE | default | seed | gtk | current\n' "$(basename "$0")" >&2
+    exit 2
+}
+
+list_wallpapers() {
+    local dir
+    for dir in "${WALLPAPER_DIRS[@]}"; do
+        [[ -d "$dir" ]] || continue
+        find -L "$dir" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0
+    done | sort -z -u
+}
+
+thumb_path() {
+    printf '%s/%s.jpg' "$thumb_dir" "$(printf '%s' "$1" | md5sum | cut -d' ' -f1)"
+}
+
+make_thumb() {
+    local src=$1 out
+    out=$(thumb_path "$src")
+    if [[ ! -s "$out" || "$src" -nt "$out" ]]; then
+        magick -define jpeg:size=640x640 "$src" -auto-orient -thumbnail '320x320^' \
+            -gravity center -extent 320x320 -quality 85 "$out.tmp.jpg" && mv -f "$out.tmp.jpg" "$out"
+    fi
+}
+
+build_thumbs() {
+    mkdir -p "$thumb_dir"
+    local missing=() file out
+    for file in "$@"; do
+        out=$(thumb_path "$file")
+        if [[ ! -s "$out" || "$file" -nt "$out" ]]; then
+            missing+=("$file")
+        fi
+    done
+    (( ${#missing[@]} )) || return 0
+    if (( ${#missing[@]} > 4 )); then
+        notify "Wallpaper" "Building ${#missing[@]} thumbnails..."
+    fi
+    export thumb_dir
+    export -f make_thumb thumb_path
+    printf '%s\0' "${missing[@]}" | xargs -0 -P "$(nproc)" -I{} bash -c 'make_thumb "$1"' _ {}
+}
+
+seed_palettes() {
+    local entry name target
+    for entry in "${palette_targets[@]}"; do
+        name=${entry%%:*}
+        target=${entry#*:}
+        if [[ ! -e "$target" || $1 == force ]]; then
+            mkdir -p "$(dirname "$target")"
+            cp -f "$rice_dir/defaults/$name" "$target"
+        fi
+    done
+}
+
+gtk_mode() {
+    if gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | grep -q light; then
+        printf 'light'
+    else
+        printf 'dark'
+    fi
+}
+
+sync_gtk() {
+    local mode version dir
+    mode=$(gtk_mode)
+    for version in 3.0 4.0; do
+        dir="$config_home/gtk-$version"
+        mkdir -p "$dir"
+        {
+            if [[ -f "$dir/colors.css" ]]; then
+                printf "@import 'colors.css';\n"
+            fi
+            printf "@import 'zesthue-%s.css';\n" "$mode"
+        } > "$dir/gtk.css"
+    done
+}
+
+papirus_colour() {
+    printf '%s\n' "$papirus_colours" | awk -v accent="$1" '
+        function hexval(h,   i, v, c) {
+            v = 0
+            for (i = 1; i <= length(h); i++) {
+                c = index("0123456789abcdef", substr(h, i, 1)) - 1
+                v = v * 16 + c
+            }
+            return v
+        }
+        function hsv(h, out,   r, g, b, mx, mn, d) {
+            r = hexval(substr(h, 1, 2)) / 255
+            g = hexval(substr(h, 3, 2)) / 255
+            b = hexval(substr(h, 5, 2)) / 255
+            mx = r; if (g > mx) mx = g; if (b > mx) mx = b
+            mn = r; if (g < mn) mn = g; if (b < mn) mn = b
+            d = mx - mn
+            out["v"] = mx
+            out["s"] = mx > 0 ? d / mx : 0
+            if (d == 0) out["h"] = 0
+            else if (mx == r) out["h"] = 60 * (((g - b) / d) % 6)
+            else if (mx == g) out["h"] = 60 * ((b - r) / d + 2)
+            else out["h"] = 60 * ((r - g) / d + 4)
+            if (out["h"] < 0) out["h"] += 360
+        }
+        function abs(x) { return x < 0 ? -x : x }
+        BEGIN { a = tolower(accent); sub(/^#/, "", a); hsv(a, A); best = ""; score = 1e9 }
+        {
+            hsv($2, C)
+            grey = C["s"] < 0.05
+            if ((A["s"] < 0.15) != grey) next
+            if (grey) {
+                s = abs(A["v"] - C["v"])
+            } else {
+                dh = abs(A["h"] - C["h"]); if (dh > 180) dh = 360 - dh
+                s = dh / 60 + abs(A["s"] - C["s"]) * 0.5 + abs(A["v"] - C["v"]) * 0.5
+            }
+            if (s < score) { score = s; best = $1 }
+        }
+        END { print (best == "" ? "blue" : best) }'
+}
+
+build_icon_theme() {
+    local colour=$1 theme tmp size dir link name target new
+    [[ -d "$papirus_dir" ]] || return 0
+    mkdir -p "$icon_dir"
+    theme="$icon_dir/Papirus-Zesthue"
+    tmp=$(mktemp -d "$icon_dir/.Papirus-Zesthue.XXXXXX")
+    {
+        printf '[Icon Theme]\nName=Papirus Zesthue\nComment=Papirus with folders in the wallpaper colour\nInherits=Papirus,breeze,hicolor\nDirectories='
+        for size in "${icon_sizes[@]}"; do printf '%s/places,%s@2x/places,' "$size" "$size"; done
+        printf '\n'
+        for size in "${icon_sizes[@]}"; do
+            printf '\n[%s/places]\nContext=Places\nSize=%s\nType=Fixed\n' "$size" "${size%%x*}"
+            printf '\n[%s@2x/places]\nContext=Places\nSize=%s\nScale=2\nType=Fixed\n' "$size" "${size%%x*}"
+        done
+    } > "$tmp/index.theme"
+    for size in "${icon_sizes[@]}"; do
+        dir="$papirus_dir/$size/places"
+        [[ -d "$dir" ]] || continue
+        mkdir -p "$tmp/$size/places"
+        ln -s "$size" "$tmp/$size@2x"
+        while IFS= read -r -d '' link; do
+            name=${link##*/}
+            target=$(readlink "$link")
+            [[ "$target" =~ -blue(-|\.svg$) ]] || continue
+            [[ "$name" =~ -blue(-|\.svg$) ]] && continue
+            new=${target/-blue-/-$colour-}
+            new=${new/-blue.svg/-$colour.svg}
+            [[ -e "$dir/$new" ]] || new=$target
+            ln -s "$dir/$new" "$tmp/$size/places/$name"
+        done < <(find "$dir" -maxdepth 1 -type l -print0)
+    done
+    rm -rf "$theme.old"
+    if [[ -e "$theme" ]]; then mv "$theme" "$theme.old"; fi
+    mv "$tmp" "$theme"
+    rm -rf "$theme.old"
+    chmod 755 "$theme"
+    mkdir -p "$icon_dir/Papirus-Zesthue-Dark"
+    sed -e 's/^Name=.*/Name=Papirus Zesthue Dark/' -e 's/^Inherits=.*/Inherits=Papirus-Dark,breeze-dark,hicolor/' \
+        "$theme/index.theme" > "$icon_dir/Papirus-Zesthue-Dark/index.theme"
+    for size in "${icon_sizes[@]}"; do
+        ln -sfn "../Papirus-Zesthue/$size" "$icon_dir/Papirus-Zesthue-Dark/$size"
+        ln -sfn "../Papirus-Zesthue/$size@2x" "$icon_dir/Papirus-Zesthue-Dark/$size@2x"
+    done
+}
+
+sync_icons() {
+    local accent
+    accent=$(cat "$state_dir/accent" 2>/dev/null || cat "$rice_dir/defaults/accent.txt" 2>/dev/null || printf '#39e7ff')
+    build_icon_theme "$(papirus_colour "$accent")"
+}
+
+reload_theme() {
+    hyprctl reload >/dev/null 2>&1 || true
+    pkill -SIGUSR2 -u "$UID" -x waybar >/dev/null 2>&1 || true
+    pkill -SIGUSR1 -u "$UID" -x kitty >/dev/null 2>&1 || true
+    swaync-client -rs >/dev/null 2>&1 || true
+    sync_gtk
+    sync_icons
+}
+
+apply_colors() {
+    command -v matugen >/dev/null 2>&1 || return 0
+    seed_palettes missing
+    if matugen image "$1" -c "$rice_dir/matugen.toml" -m dark -t "$MATUGEN_SCHEME" --prefer saturation -q >/dev/null 2>&1; then
+        reload_theme
+    else
+        notify -u critical "Wallpaper" "matugen could not generate colours for this wallpaper"
+    fi
+}
+
+persist_hyprpaper() {
+    local file=$1 tmp
+    if [[ -f "$hyprpaper_conf" ]] && grep -Eq '^[[:space:]]*path[[:space:]]*=' "$hyprpaper_conf"; then
+        tmp=$(mktemp)
+        NEWPATH="$file" awk '
+            match($0, /^[[:space:]]*path[[:space:]]*=/) { $0 = substr($0, 1, RLENGTH) " " ENVIRON["NEWPATH"] }
+            { print }
+        ' "$hyprpaper_conf" > "$tmp"
+        cat "$tmp" > "$hyprpaper_conf"
+        rm -f "$tmp"
+    else
+        mkdir -p "$(dirname "$hyprpaper_conf")"
+        printf 'splash = false\nwallpaper {\n    monitor =\n    path = %s\n    fit_mode = %s\n}\n' "$file" "$FIT_MODE" > "$hyprpaper_conf"
+    fi
+}
+
+set_wallpaper() {
+    local file monitor
+    [[ -f "$1" ]] || die "Not a file: $1"
+    file=$(realpath "$1")
+    mkdir -p "$state_dir"
+    exec 9>"$state_dir/lock"
+    flock -n 9 || exit 0
+    while read -r monitor; do
+        [[ -n "$monitor" ]] || continue
+        hyprctl hyprpaper wallpaper "$monitor,$file,$FIT_MODE" >/dev/null || die "hyprpaper rejected $file"
+    done < <(hyprctl monitors -j | jq -r '.[].name')
+    persist_hyprpaper "$file"
+    printf '%s\n' "$file" > "$current_file"
+    if [[ "$AUTO_THEME" == 1 ]]; then
+        apply_colors "$file"
+    fi
+    build_thumbs "$file"
+    notify -i "$(thumb_path "$file")" "Wallpaper" "$(basename "${file%.*}")"
+}
+
+current_wallpaper() {
+    [[ -f "$current_file" ]] && cat "$current_file"
+}
+
+pick() {
+    local files=() file current selected row=0 i
+    mapfile -d '' files < <(list_wallpapers)
+    (( ${#files[@]} )) || die "No wallpapers found in: ${WALLPAPER_DIRS[*]}"
+    build_thumbs "${files[@]}"
+    current=$(current_wallpaper || true)
+    for i in "${!files[@]}"; do
+        if [[ "$(realpath "${files[$i]}")" == "$current" ]]; then
+            row=$i
+        fi
+    done
+    selected=$(
+        for file in "${files[@]}"; do
+            printf '%s\0icon\x1f%s\x1fmeta\x1f%s\n' "$(basename "${file%.*}")" "$(thumb_path "$file")" "$(basename "$(dirname "$file")")"
+        done | rofi -dmenu -i -show-icons -format i -p WALLPAPER -selected-row "$row" \
+            -theme "$config_home/rofi/wallpaper.rasi"
+    ) || exit 0
+    [[ -n "$selected" ]] || exit 0
+    set_wallpaper "${files[$selected]}"
+}
+
+random_wallpaper() {
+    local files=() current candidates=() file
+    mapfile -d '' files < <(list_wallpapers)
+    (( ${#files[@]} )) || die "No wallpapers found in: ${WALLPAPER_DIRS[*]}"
+    current=$(current_wallpaper || true)
+    for file in "${files[@]}"; do
+        [[ "$(realpath "$file")" == "$current" ]] || candidates+=("$file")
+    done
+    (( ${#candidates[@]} )) || candidates=("${files[@]}")
+    set_wallpaper "${candidates[RANDOM % ${#candidates[@]}]}"
+}
+
+case "${1:-}" in
+    pick) pick ;;
+    random) random_wallpaper ;;
+    set) [[ $# -eq 2 ]] || usage; set_wallpaper "$2" ;;
+    default) seed_palettes force; reload_theme; notify "Wallpaper" "Default colours restored" ;;
+    seed) seed_palettes missing; sync_gtk; sync_icons ;;
+    gtk) sync_gtk ;;
+    current) current_wallpaper ;;
+    *) usage ;;
+esac

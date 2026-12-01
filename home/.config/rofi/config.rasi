@@ -1,0 +1,103 @@
+@import "palette.rasi"
+configuration {
+    modi: "drun,run,window,filebrowser";
+    show-icons: true;
+    drun-display-format: "{name}";
+    display-drun: "APPS";
+    display-run: "RUN";
+    display-window: "WINDOWS";
+    display-filebrowser: "FILES";
+    icon-theme: "Papirus-Zesthue-Dark";
+    matching: "fuzzy";
+    tokenize: true;
+    case-sensitive: false;
+    sort: true;
+}
+* {
+    font: "JetBrainsMono Nerd Font 11";
+    background-color: transparent;
+    text-color: @fg;
+    foreground: @fg;
+    background: transparent;
+    lightfg: @fg;
+    lightbg: @panel;
+    normal-foreground: @fg;
+    normal-background: transparent;
+    alternate-normal-foreground: @fg;
+    alternate-normal-background: transparent;
+    active-foreground: @cyan;
+    active-background: transparent;
+    alternate-active-foreground: @cyan;
+    alternate-active-background: transparent;
+    urgent-foreground: @pink;
+    urgent-background: transparent;
+    alternate-urgent-foreground: @pink;
+    alternate-urgent-background: transparent;
+    selected-normal-foreground: @ink;
+    selected-normal-background: @cyan;
+    selected-active-foreground: @ink;
+    selected-active-background: @cyan;
+    selected-urgent-foreground: @ink;
+    selected-urgent-background: @pink;
+    border-color: @cyan;
+    separatorcolor: @cyan;
+}
+window {
+    location: center;
+    anchor: center;
+    width: 680px;
+    background-color: @bg;
+    border: 2px;
+    border-color: @cyan;
+    border-radius: 12px;
+    padding: 20px;
+}
+mainbox {
+    orientation: vertical;
+    spacing: 16px;
+    children: [ inputbar, mode-switcher, listview ];
+}
+inputbar {
+    padding: 14px 16px;
+    background-color: @panel;
+    border-radius: 8px;
+    spacing: 14px;
+    children: [ prompt, entry ];
+}
+prompt { text-color: @pink; }
+entry {
+    placeholder: "Search the grid...";
+    placeholder-color: @muted;
+    cursor: text;
+}
+mode-switcher { spacing: 8px; }
+button {
+    padding: 8px;
+    text-color: @muted;
+    border-radius: 6px;
+}
+button selected { background-color: @pink; text-color: @ink; }
+listview {
+    columns: 2;
+    lines: 5;
+    spacing: 8px;
+    fixed-height: true;
+    scrollbar: false;
+}
+element {
+    orientation: horizontal;
+    padding: 12px;
+    spacing: 12px;
+    border-radius: 8px;
+    children: [ element-icon, element-text ];
+}
+element selected.normal, element selected.active {
+    background-color: @cyan;
+    text-color: @ink;
+}
+element-icon { size: 30px; }
+element-text {
+    vertical-align: 0.5;
+    text-color: inherit;
+    highlight: bold;
+}

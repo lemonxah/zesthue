@@ -1,0 +1,131 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "kitty-direct",
+    "source": "~/.config/fastfetch/cachyos.png",
+    "width": 36,
+    "height": 18,
+    "padding": {
+      "top": 1,
+      "left": 2,
+      "right": 3
+    }
+  },
+  "display": {
+    "separator": " : ",
+    "key": {
+      "width": 0
+    },
+    "color": {
+      "separator": "#5774a3",
+      "output": "#dde7ff"
+    }
+  },
+  "modules": [
+    {
+      "type": "custom",
+      "format": "     󱇐 : lemonxah way.",
+      "outputColor": "#39e7ff"
+    },
+    {
+      "type": "custom",
+      "format": "   ╭───────────────────────────────────────╮",
+      "outputColor": "#5774a3"
+    },
+    {
+      "type": "os",
+      "key": "     󰣇 OS      ",
+      "keyColor": "#39e7ff"
+    },
+    {
+      "type": "host",
+      "key": "      Device  ",
+      "format": "{2}",
+      "keyColor": "#9d7bff"
+    },
+    {
+      "type": "kernel",
+      "key": "      Kernel  ",
+      "keyColor": "#ff4fa3"
+    },
+    {
+      "type": "packages",
+      "key": "     󰏖 Packages",
+      "keyColor": "#9cafff"
+    },
+    {
+      "type": "terminal",
+      "key": "     󰞷 Terminal",
+      "keyColor": "#ba9aff"
+    },
+    {
+      "type": "wm",
+      "key": "     󱂬 WM      ",
+      "keyColor": "#ff6eb4"
+    },
+    {
+      "type": "custom",
+      "format": "   ╰───────────────────────────────────────╯",
+      "outputColor": "#5774a3"
+    },
+    "break",
+    {
+      "type": "title",
+      "key": "     󰮚",
+      "format": "{1} @ {2}",
+      "keyColor": "#39e7ff",
+      "outputColor": "#9d7bff"
+    },
+    {
+      "type": "custom",
+      "format": "   ╭────────────────────────────────────────────╮",
+      "outputColor": "#5774a3"
+    },
+    {
+      "type": "cpu",
+      "key": "     󰻠 CPU     ",
+      "keyColor": "#39e7ff",
+      "format": "{1}"
+    },
+    {
+      "type": "gpu",
+      "key": "     󰢮 GPU     ",
+      "keyColor": "#9d7bff",
+      "format": "{2}"
+    },
+    {
+      "type": "memory",
+      "key": "     󰍛 Memory  ",
+      "keyColor": "#ff4fa3"
+    },
+    {
+      "type": "display",
+      "key": "     󰹑 Display ",
+      "keyColor": "#9cafff",
+      "format": "{width}x{height} @ {refresh-rate} Hz"
+    },
+    {
+      "type": "command",
+      "key": "      OS Age  ",
+      "text": "birthd=$(stat -c %W /); echo $(( ( $(date +%s) - birthd ) / 86400 )) days",
+      "keyColor": "#ba9aff"
+    },
+    {
+      "type": "uptime",
+      "key": "     󰅐 Uptime  ",
+      "keyColor": "#ff6eb4"
+    },
+    {
+      "type": "custom",
+      "format": "   ╰────────────────────────────────────────────╯",
+      "outputColor": "#5774a3"
+    },
+    "break",
+    {
+      "type": "colors",
+      "symbol": "circle",
+      "paddingLeft": 5
+    },
+    "break"
+  ]
+}

@@ -1,0 +1,12 @@
+# -----------------------------------------------------
+# INIT
+# -----------------------------------------------------
+if (( $+commands[pyenv] )); then eval "$(pyenv init - zsh)"; fi
+# -----------------------------------------------------
+# Exports
+# -----------------------------------------------------
+export EDITOR=nvim
+export ZSH="$HOME/.oh-my-zsh"
+export PATH=$PATH:~/.cargo/bin/
+export PATH=$PATH:~/.local/bin/
+export PATH=$PATH:~/.bun/bin/

@@ -1,0 +1,9 @@
+* {
+    bg: #0b1021f5;
+    panel: #151e35;
+    fg: #dde7ff;
+    muted: #91a3c4;
+    cyan: #39e7ff;
+    pink: #ff4fa3;
+    ink: #080b16;
+}

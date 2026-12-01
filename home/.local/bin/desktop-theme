@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Switch the application light/dark preference from Waybar."""
+
+import configparser
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+BAR = CONFIG / "waybar"
+
+
+def read_ini(path):
+    config = configparser.ConfigParser(interpolation=None, strict=False)
+    config.optionxform = str
+    config.read(path)
+    return config
+
+
+def current_mode():
+    # KDE omits ColorScheme when its default, BreezeLight, is selected.
+    scheme = read_ini(CONFIG / "kdeglobals").get("General", "ColorScheme", fallback="BreezeLight")
+    return "dark" if "dark" in scheme.lower() else "light"
+
+
+def run(*args, required=True):
+    result = subprocess.run(args, text=True, capture_output=True, timeout=20)
+    if required and result.returncode:
+        raise RuntimeError(f"{args[0]}: {result.stderr.strip() or result.stdout.strip()}")
+    return result
+
+
+def update_setting(text, key, value, separator="="):
+    pattern = rf"(?m)^{re.escape(key)}\s*{re.escape(separator)}.*$"
+    line = f"{key}{separator}{value}"
+    return re.sub(pattern, lambda _: line, text) if re.search(pattern, text) else text.rstrip() + "\n" + line + "\n"
+
+
+def apply(mode):
+    dark = mode == "dark"
+    gtk_theme = "adw-gtk3-dark" if dark else "adw-gtk3"
+    icons = "Papirus-Zesthue-Dark" if dark else "Papirus-Zesthue"
+    # Use KDE's applicator so running Qt apps receive a palette-change signal.
+    run("plasma-apply-colorscheme", "BreezeDark" if dark else "BreezeLight")
+    run("kwriteconfig6", "--file", "kdeglobals", "--group", "Icons", "--key", "Theme", "--notify", icons)
+
+    for version in ("3.0", "4.0"):
+        settings = CONFIG / f"gtk-{version}" / "settings.ini"
+        ini = read_ini(settings)
+        if not ini.has_section("Settings"):
+            ini.add_section("Settings")
+        ini["Settings"].update({
+            "gtk-theme-name": gtk_theme,
+            "gtk-application-prefer-dark-theme": str(dark).lower(),
+            "gtk-icon-theme-name": icons,
+        })
+        settings.parent.mkdir(parents=True, exist_ok=True)
+        with settings.open("w") as handle:
+            ini.write(handle, space_around_delimiters=False)
+
+        # Existing KDE-exported colors.css overrides the selected GTK theme.
+        # Refresh its named colors from the installed matching Breeze palette.
+        colors = settings.with_name("colors.css")
+        source = Path("/usr/share/themes") / gtk_theme / "gtk-3.0/gtk.css"
+        if colors.exists():
+            definitions = re.findall(r"^@define-color\s+[^;]+;", source.read_text(), re.M)
+            if not definitions:
+                raise RuntimeError(f"No GTK palette found in {source}")
+            colors.write_text("\n".join(definitions) + "\n")
+
+    gtk2 = Path.home() / ".gtkrc-2.0"
+    if gtk2.exists():
+        text = update_setting(gtk2.read_text(), "gtk-theme-name", json.dumps(gtk_theme))
+        gtk2.write_text(update_setting(text, "gtk-icon-theme-name", json.dumps(icons)))
+
+    xsettings = CONFIG / "xsettingsd/xsettingsd.conf"
+    if xsettings.exists():
+        text = update_setting(xsettings.read_text(), "Net/ThemeName", json.dumps(gtk_theme), " ")
+        xsettings.write_text(update_setting(text, "Net/IconThemeName", json.dumps(icons), " "))
+        run("pkill", "-HUP", "-u", str(os.getuid()), "-x", "xsettingsd", required=False)
+
+    # This also supplies the appearance preference to the GTK settings portal.
+    for key, value in (("gtk-theme", gtk_theme), ("icon-theme", icons), ("color-scheme", f"prefer-{mode}")):
+        run("gsettings", "set", "org.gnome.desktop.interface", key, value)
+
+    run(str(Path.home() / ".local/bin/zesthue"), "gtk", required=False)
+
+    run("pkill", "-RTMIN+8", "-u", str(os.getuid()), "-x", "waybar", required=False)
+
+
+def main():
+    action = sys.argv[1] if len(sys.argv) == 2 else "status"
+    if action == "status":
+        mode = current_mode()
+        target = "light" if mode == "dark" else "dark"
+        print(json.dumps({
+            "text": "\uf186" if mode == "dark" else "\uf185",
+            "class": mode,
+            "tooltip": f"Apps: {mode} theme\nClick to switch to {target} theme",
+        }))
+    elif action in ("toggle", "light", "dark"):
+        # Serialize clicks from bars on different monitors.
+        lock_path = BAR / ".theme.lock"
+        with lock_path.open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            mode = ("light" if current_mode() == "dark" else "dark") if action == "toggle" else action
+            apply(mode)
+    else:
+        raise RuntimeError("Usage: desktop-theme [status|toggle|light|dark]")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+        print(f"desktop-theme: {error}", file=sys.stderr)
+        subprocess.run(["notify-send", "Theme switch failed", str(error)], timeout=5, check=False)
+        sys.exit(1)

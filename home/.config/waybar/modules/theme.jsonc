@@ -1,0 +1,11 @@
+{
+  "custom/theme": {
+    "exec": "$HOME/.local/bin/desktop-theme status",
+    "return-type": "json",
+    "format": "{}",
+    "interval": 10,
+    "signal": 8,
+    "on-click": "$HOME/.local/bin/desktop-theme toggle",
+    "tooltip": true
+  }
+}

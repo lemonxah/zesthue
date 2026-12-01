@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Run from a terminal in the graphical session.
+set -euo pipefail
+hyprctl reload
+hyprctl configerrors
+if pgrep -u "$(id -u)" -x waybar >/dev/null; then
+    pkill -USR2 -u "$(id -u)" -x waybar
+else
+    nohup waybar >"${XDG_RUNTIME_DIR:?}/zesthue-waybar.log" 2>&1 </dev/null &
+fi
+if pgrep -u "$(id -u)" -x hyprpaper >/dev/null; then
+    pkill -TERM -u "$(id -u)" -x hyprpaper
+    for attempt in {1..20}; do
+        pgrep -u "$(id -u)" -x hyprpaper >/dev/null || break
+        sleep 0.1
+    done
+fi
+if ! pgrep -u "$(id -u)" -x hyprpaper >/dev/null; then
+    nohup hyprpaper -c "$HOME/.config/hypr/hyprpaper.conf" >"${XDG_RUNTIME_DIR:?}/zesthue-hyprpaper.log" 2>&1 </dev/null &
+fi
+if command -v swaync-client >/dev/null; then
+    swaync-client -rs || true
+fi
+printf '%s\n' 'Zesthue reloaded.'

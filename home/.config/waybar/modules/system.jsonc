@@ -1,0 +1,27 @@
+{
+  "cpu": {
+    "interval": 2,
+    "format": "󰻠 <span size='11pt'>{usage}%</span>",
+    "tooltip": true,
+    "tooltip-format": "󰻠  CPU: {usage}%\n\nLoad: {load}\nAvg: {avg_frequency} GHz\nMax: {max_frequency} GHz",
+    "states": {
+      "warning": 75,
+      "critical": 90
+    }
+  },
+  "temperature": {
+    "interval": 2,
+    "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+    "input-filename": "temp1_input",
+    "critical-threshold": 85,
+    "format": "{icon} <span size='11pt'>{temperatureC}°C</span>",
+    "format-critical": "<span size='12pt'>󱗗 </span><span size='11pt'>{temperatureC}°C</span>",
+    "tooltip": true,
+    "tooltip-format": "CPU (Tctl): {temperatureC}°C",
+    "format-icons": [
+      "",
+      "",
+      ""
+    ]
+  }
+}

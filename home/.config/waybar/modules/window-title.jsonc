@@ -1,0 +1,10 @@
+{
+  "custom/window-title": {
+    "exec": "$HOME/.local/bin/window-title",
+    "return-type": "json",
+    "format": "{}",
+    "max-length": 48,
+    "restart-interval": 5,
+    "tooltip": true
+  }
+}

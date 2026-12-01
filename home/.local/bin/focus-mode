@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/zesthue"
+state_file="$state_dir/focus-mode"
+
+current() {
+    if [[ "$(hyprctl -j getoption input:follow_mouse | jq -r '.int')" == 2 ]]; then
+        echo click
+    else
+        echo hover
+    fi
+}
+
+apply() {
+    local value=1
+    [[ "$1" == click ]] && value=2
+    hyprctl eval "hl.config({ input = { follow_mouse = $value } })" >/dev/null
+    mkdir -p "$state_dir"
+    printf '%s\n' "$1" > "$state_file"
+    pkill -RTMIN+9 -u "$(id -u)" -x waybar || true
+}
+
+case "${1:-status}" in
+    status)
+        if [[ "$(current)" == click ]]; then
+            jq -cn '{text: "󰳽", class: "click", tooltip: "Focus: click to focus\nClick to switch to focus follows mouse"}'
+        else
+            jq -cn '{text: "󰍽", class: "hover", tooltip: "Focus: follows mouse\nClick to switch to click to focus"}'
+        fi
+        ;;
+    toggle)
+        exec 9>"${XDG_RUNTIME_DIR:-/tmp}/zesthue-focus-mode.lock"
+        flock 9
+        if [[ "$(current)" == click ]]; then apply hover; else apply click; fi
+        ;;
+    click|hover)
+        apply "$1"
+        ;;
+    *)
+        printf 'Usage: %s [status|toggle|click|hover]\n' "$(basename "$0")" >&2
+        exit 2
+        ;;
+esac

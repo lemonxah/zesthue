@@ -1,0 +1,6 @@
+hl.on("hyprland.start", function()
+	hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
+	hl.exec_cmd("if command -v swaync >/dev/null 2>&1; then swaync; else dunst; fi")
+	hl.exec_cmd("hyprpaper")
+	hl.exec_cmd("waybar")
+end)

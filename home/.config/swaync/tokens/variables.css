@@ -1,0 +1,9 @@
+* {
+  --radius-panel: 12px;
+  --radius-widget: 8px;
+  --radius-tile: 8px;
+  --radius-btn: 6px;
+  --t-fast: 150ms ease;
+  --t-mid: 200ms ease;
+  font-family: "JetBrainsMono Nerd Font";
+}

@@ -1,0 +1,94 @@
+colourful: true
+
+filekinds:
+  normal: {foreground: "{{colors.on_surface.default.hex}}"}
+  directory: {foreground: "{{colors.primary.default.hex}}", is_bold: true}
+  symlink: {foreground: "{{colors.tertiary.default.hex}}"}
+  pipe: {foreground: "{{colors.on_surface_variant.default.hex}}"}
+  block_device: {foreground: "{{colors.yellow.default.hex}}", is_bold: true}
+  char_device: {foreground: "{{colors.yellow.default.hex}}", is_bold: true}
+  socket: {foreground: "{{colors.tertiary.default.hex}}", is_bold: true}
+  special: {foreground: "{{colors.on_surface_variant.default.hex}}"}
+  executable: {foreground: "{{colors.secondary.default.hex}}", is_bold: true}
+  mount_point: {foreground: "{{colors.primary.default.hex}}", is_bold: true, is_underline: true}
+
+perms:
+  user_read: {foreground: "{{colors.primary.default.hex}}"}
+  user_write: {foreground: "{{colors.tertiary.default.hex}}"}
+  user_execute_file: {foreground: "{{colors.secondary.default.hex}}", is_bold: true}
+  user_execute_other: {foreground: "{{colors.secondary.default.hex}}"}
+  group_read: {foreground: "{{colors.on_surface_variant.default.hex}}"}
+  group_write: {foreground: "{{colors.on_surface_variant.default.hex}}"}
+  group_execute: {foreground: "{{colors.on_surface_variant.default.hex}}"}
+  other_read: {foreground: "{{colors.outline.default.hex}}"}
+  other_write: {foreground: "{{colors.outline.default.hex}}"}
+  other_execute: {foreground: "{{colors.outline.default.hex}}"}
+  special_user_file: {foreground: "{{colors.tertiary.default.hex}}"}
+  special_other: {foreground: "{{colors.outline.default.hex}}"}
+  attribute: {foreground: "{{colors.outline.default.hex}}"}
+
+size:
+  major: {foreground: "{{colors.secondary.default.hex}}"}
+  minor: {foreground: "{{colors.secondary.default.hex}}"}
+  number_byte: {foreground: "{{colors.on_surface_variant.default.hex}}"}
+  number_kilo: {foreground: "{{colors.on_surface_variant.default.hex}}"}
+  number_mega: {foreground: "{{colors.secondary.default.hex}}"}
+  number_giga: {foreground: "{{colors.primary.default.hex}}"}
+  number_huge: {foreground: "{{colors.tertiary.default.hex}}", is_bold: true}
+  unit_byte: {foreground: "{{colors.outline.default.hex}}"}
+  unit_kilo: {foreground: "{{colors.outline.default.hex}}"}
+  unit_mega: {foreground: "{{colors.outline.default.hex}}"}
+  unit_giga: {foreground: "{{colors.outline.default.hex}}"}
+  unit_huge: {foreground: "{{colors.outline.default.hex}}"}
+
+users:
+  user_you: {foreground: "{{colors.primary.default.hex}}"}
+  user_root: {foreground: "{{colors.red.default.hex}}"}
+  user_other: {foreground: "{{colors.on_surface_variant.default.hex}}"}
+  group_yours: {foreground: "{{colors.secondary.default.hex}}"}
+  group_other: {foreground: "{{colors.on_surface_variant.default.hex}}"}
+  group_root: {foreground: "{{colors.red.default.hex}}"}
+
+links:
+  normal: {foreground: "{{colors.tertiary.default.hex}}"}
+  multi_link_file: {foreground: "{{colors.tertiary.default.hex}}", is_bold: true}
+
+git:
+  new: {foreground: "{{colors.green.default.hex}}"}
+  modified: {foreground: "{{colors.yellow.default.hex}}"}
+  deleted: {foreground: "{{colors.red.default.hex}}"}
+  renamed: {foreground: "{{colors.secondary.default.hex}}"}
+  typechange: {foreground: "{{colors.tertiary.default.hex}}"}
+  ignored: {foreground: "{{colors.outline.default.hex}}"}
+  conflicted: {foreground: "{{colors.red.default.hex}}", is_bold: true}
+
+git_repo:
+  branch_main: {foreground: "{{colors.green.default.hex}}"}
+  branch_other: {foreground: "{{colors.yellow.default.hex}}"}
+  git_clean: {foreground: "{{colors.green.default.hex}}"}
+  git_dirty: {foreground: "{{colors.yellow.default.hex}}"}
+
+file_type:
+  image: {foreground: "{{colors.tertiary.default.hex}}"}
+  video: {foreground: "{{colors.tertiary.default.hex}}", is_bold: true}
+  music: {foreground: "{{colors.secondary.default.hex}}"}
+  lossless: {foreground: "{{colors.secondary.default.hex}}", is_bold: true}
+  crypto: {foreground: "{{colors.green.default.hex}}"}
+  document: {foreground: "{{colors.on_surface.default.hex}}"}
+  compressed: {foreground: "{{colors.red.default.hex}}"}
+  temp: {foreground: "{{colors.outline.default.hex}}"}
+  compiled: {foreground: "{{colors.outline.default.hex}}"}
+  build: {foreground: "{{colors.yellow.default.hex}}", is_underline: true}
+  source: {foreground: "{{colors.on_surface.default.hex}}"}
+
+punctuation: {foreground: "{{colors.outline.default.hex}}"}
+date: {foreground: "{{colors.on_surface_variant.default.hex}}"}
+inode: {foreground: "{{colors.outline.default.hex}}"}
+blocks: {foreground: "{{colors.outline.default.hex}}"}
+header: {foreground: "{{colors.primary.default.hex}}", is_underline: true}
+octal: {foreground: "{{colors.secondary.default.hex}}"}
+flags: {foreground: "{{colors.outline.default.hex}}"}
+symlink_path: {foreground: "{{colors.tertiary.default.hex}}"}
+control_char: {foreground: "{{colors.red.default.hex}}"}
+broken_symlink: {foreground: "{{colors.red.default.hex}}"}
+broken_path_overlay: {is_underline: true}

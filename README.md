@@ -2,6 +2,31 @@
 
 A complete Hyprland rice: Hyprland, Waybar, swaync, rofi, kitty, zsh, Thunar and their scripts, with a rofi wallpaper picker that recolours all of it from each wallpaper using matugen.
 
+
+## Install
+
+On a fresh Arch or CachyOS install, as your normal user (not with `sudo`):
+
+```
+curl -fsSL https://raw.githubusercontent.com/lemonxah/zesthue/main/install.sh | bash
+```
+
+That clones the repo to `~/.local/share/zesthue`, installs every package, and links the configs. Keep that folder: the configs are symlinks into it. Running the same command again pulls the latest version and re-links.
+
+| Variant | Command |
+| --- | --- |
+| Configs only, no packages | `curl -fsSL https://raw.githubusercontent.com/lemonxah/zesthue/main/install.sh \| bash -s -- --no-packages` |
+| Clone somewhere else | `curl -fsSL https://raw.githubusercontent.com/lemonxah/zesthue/main/install.sh \| ZESTHUE_DIR=~/storage/git/zesthue bash` |
+| From an existing clone | `./install.sh --packages`, or `./install.sh` to only link the configs |
+
+Then:
+
+1. Edit the copied machine files in `~/.config/hypr`: monitor names and modes in `monitors.lua`, `workspaces.lua` and `rules.lua`, and empty `nvidia.lua` on a non-NVIDIA machine.
+2. Log in to Hyprland and run `desktop-theme dark` once, if `install.sh` wasn't run from inside Hyprland.
+3. Switch your shell to zsh if it isn't already: `chsh -s /usr/bin/zsh`.
+
+`install.sh` is safe to re-run. It backs up anything it replaces to `~/.local/state/zesthue/install-backup-*`, swaps each file for its link in one step so a running Hyprland never sees a missing file, leaves existing machine files alone, and runs `zesthue seed` to create any missing generated files.
+
 ## What's in the repo
 
 | Path | What it is | How `install.sh` installs it |
@@ -129,26 +154,3 @@ The full list is `packages.txt`. `./install.sh --packages` installs all of it, t
 
 The Waybar launcher buttons also open `brave`, `code`, `obsidian`, `spotify` and `onlyoffice-desktopeditors`, the browser keybind opens `firefox`, and `local/.config/hypr/hyprland.lua` starts `zestbay` and `discord`. Swap them for your own apps.
 
-## Install
-
-On a fresh Arch or CachyOS install, as your normal user (not with `sudo`):
-
-```
-curl -fsSL https://raw.githubusercontent.com/lemonxah/zesthue/main/install.sh | bash
-```
-
-That clones the repo to `~/.local/share/zesthue`, installs every package, and links the configs. Keep that folder: the configs are symlinks into it. Running the same command again pulls the latest version and re-links.
-
-| Variant | Command |
-| --- | --- |
-| Configs only, no packages | `curl -fsSL https://raw.githubusercontent.com/lemonxah/zesthue/main/install.sh \| bash -s -- --no-packages` |
-| Clone somewhere else | `curl -fsSL https://raw.githubusercontent.com/lemonxah/zesthue/main/install.sh \| ZESTHUE_DIR=~/storage/git/zesthue bash` |
-| From an existing clone | `./install.sh --packages`, or `./install.sh` to only link the configs |
-
-Then:
-
-1. Edit the copied machine files in `~/.config/hypr`: monitor names and modes in `monitors.lua`, `workspaces.lua` and `rules.lua`, and empty `nvidia.lua` on a non-NVIDIA machine.
-2. Log in to Hyprland and run `desktop-theme dark` once, if `install.sh` wasn't run from inside Hyprland.
-3. Switch your shell to zsh if it isn't already: `chsh -s /usr/bin/zsh`.
-
-`install.sh` is safe to re-run. It backs up anything it replaces to `~/.local/state/zesthue/install-backup-*`, swaps each file for its link in one step so a running Hyprland never sees a missing file, leaves existing machine files alone, and runs `zesthue seed` to create any missing generated files.

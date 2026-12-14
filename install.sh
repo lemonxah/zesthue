@@ -106,11 +106,18 @@ done < <(find "$src" \( -type f -o -type l \) -print0)
 while IFS= read -r -d '' file; do
     rel=${file#"$local_src/"}
     dest="$HOME/$rel"
+    if [[ -L "$dest" && "$(readlink "$dest")" == "$src/"* ]]; then
+        mkdir -p "$backup/$(dirname "$rel")"
+        cp -P "$dest" "$backup/$rel"
+        rm -f "$dest"
+        printf 'replaced  ~/%s  (was a link to a shared file, now a machine file)\n' "$rel"
+    fi
     if [[ -e "$dest" || -L "$dest" ]]; then
         continue
     fi
     mkdir -p "$(dirname "$dest")"
-    cp "$file" "$dest"
+    content=$(<"$file")
+    printf '%s\n' "${content//@HOME@/$HOME}" > "$dest"
     printf 'copied    ~/%s  (machine-specific, edit it for this computer)\n' "$rel"
 done < <(find "$local_src" -type f -print0)
 
@@ -131,13 +138,28 @@ if [[ -f /usr/share/applications/swayimg.desktop ]]; then
     done
 fi
 
-if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/zesthue"
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
     "$HOME/.local/bin/desktop-theme" dark || true
 else
-    printf 'After logging in to Hyprland, run desktop-theme dark once to set the GTK, Qt and icon themes.\n'
+    mkdir -p "$state_dir"
+    : > "$state_dir/first-login"
 fi
 
-if [[ "$(basename "${SHELL:-}")" != zsh ]]; then
-    printf 'Your login shell is not zsh. Switch with: chsh -s /usr/bin/zsh\n'
+zsh_path=$(command -v zsh)
+login_shell=$(getent passwd "$(id -un)" | cut -d: -f7)
+if [[ "$(basename "$login_shell")" != zsh ]]; then
+    printf 'Making zsh your login shell. chsh asks for your password.\n'
+    if ! chsh -s "$zsh_path"; then
+        printf 'Could not change the shell. Run this yourself: chsh -s %s\n' "$zsh_path" >&2
+    fi
 fi
-printf 'Done. Edit the files under ~/.config/hypr that were copied rather than linked (monitors, workspaces, rules), then press Super+Ctrl+W to pick a wallpaper.\n'
+
+printf '\nDone.\n'
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    printf 'Open a new terminal to get zsh. Super+Ctrl+W picks a wallpaper.\n'
+elif systemctl is-enabled display-manager.service >/dev/null 2>&1; then
+    printf 'Log out, choose Hyprland on the login screen, and log in. The theme finishes setting itself up on that first login.\n'
+else
+    printf 'Log out, log back in on the text console, and type start-hyprland. The theme finishes setting itself up on that first login.\n'
+fi

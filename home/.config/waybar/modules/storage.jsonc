@@ -14,7 +14,7 @@
   "disk#home": {
     "interval": 30,
     "unit": "GiB",
-    "paths": ["/home/lemonxah"],
+    "paths": ["/home"],
     "format": "󰋜 <span size='11pt'>{specific_free:0.0f}G</span>",
     "tooltip": true,
     "tooltip-format": "󰋜  Home ({path})\n\nFree: {free}\nUsed: {used} / {total} ({percentage_used}%)",

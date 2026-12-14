@@ -1,0 +1,8 @@
+{
+  "include": [
+    "./bar-common.jsonc"
+  ],
+  "disk#home": {
+    "paths": ["@HOME@"]
+  }
+}

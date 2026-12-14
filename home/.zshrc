@@ -34,9 +34,6 @@ if [ -f ~/.zshrc_custom ]; then
     source ~/.zshrc_custom
 fi
 
-# Added by Hugging Face CLI installer
-export PATH="/home/lemonxah/.local/bin:$PATH"
-
 # Unity CLI
 case ":${PATH}:" in *:"$HOME/.local/bin":*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
 

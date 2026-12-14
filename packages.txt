@@ -45,3 +45,5 @@ fzf
 fastfetch
 git
 curl
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk

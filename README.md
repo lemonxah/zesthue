@@ -19,11 +19,9 @@ That clones the repo to `~/.local/share/zesthue`, installs every package, and li
 | Clone somewhere else | `curl -fsSL https://raw.githubusercontent.com/lemonxah/zesthue/main/install.sh \| ZESTHUE_DIR=~/storage/git/zesthue bash` |
 | From an existing clone | `./install.sh --packages`, or `./install.sh` to only link the configs |
 
-Then:
+It also makes zsh your login shell (`chsh` asks for your password), then tells you how to start Hyprland. Log out, pick Hyprland on the login screen and log in: the dark theme for GTK, Qt and icons finishes setting itself up on that first login.
 
-1. Edit the copied machine files in `~/.config/hypr`: monitor names and modes in `monitors.lua`, `workspaces.lua` and `rules.lua`, and empty `nvidia.lua` on a non-NVIDIA machine.
-2. Log in to Hyprland and run `desktop-theme dark` once, if `install.sh` wasn't run from inside Hyprland.
-3. Switch your shell to zsh if it isn't already: `chsh -s /usr/bin/zsh`.
+Monitors need no setup. The starter `monitors.lua` has one fallback rule that gives every screen its preferred resolution and refresh rate, places screens left to right, and picks the scale from pixel density. The starter Waybar config shows one bar on every screen, and Hyprland hands each screen its own workspaces. Name specific outputs in `monitors.lua` only if you want something else, such as a high-refresh mode the screen doesn't report as preferred (`hyprctl monitors` lists the names). The starter `nvidia.lua` only applies its settings when the NVIDIA driver is loaded.
 
 `install.sh` is safe to re-run. It backs up anything it replaces to `~/.local/state/zesthue/install-backup-*`, swaps each file for its link in one step so a running Hyprland never sees a missing file, leaves existing machine files alone, and runs `zesthue seed` to create any missing generated files.
 
@@ -32,7 +30,7 @@ Then:
 | Path | What it is | How `install.sh` installs it |
 | --- | --- | --- |
 | `home/` | Every shared config and script, laid out as in `$HOME` | Symlinked, so edits in either place are the same file |
-| `local/` | Per-machine Hyprland files: `hyprland.lua`, `monitors.lua`, `workspaces.lua`, `rules.lua`, `display-placement.lua`, `nvidia.lua`, `fullscreen-diagnostics.lua` | Copied once if missing, never overwritten. Edit them for each computer |
+| `local/` | Per-machine starter files: Hyprland's `hyprland.lua`, `monitors.lua`, `workspaces.lua`, `rules.lua` and `nvidia.lua`, and Waybar's `config.jsonc` (which bars go on which screens, persistent workspaces, the home disk path) | Copied once if missing, never overwritten, with `@HOME@` replaced by your home folder. Edit them for each computer |
 | `assets/wallpapers/` | The default Neon City wallpaper | Copied to `~/Pictures/Wallpapers` on a fresh install |
 | `packages.txt` | Every package the rice needs from the Arch and CachyOS repos | Installed by `./install.sh --packages` |
 
@@ -122,6 +120,7 @@ Needed for the wallpaper switcher and recolouring. `install.sh` stops if the mai
 | `waybar` | Bar |
 | `swaync` | Notification centre, opened from Waybar |
 | `hyprpolkitagent` | Authentication prompts |
+| `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` | Screen sharing, screenshots and file pickers for sandboxed and browser apps |
 | `hyprshutdown` | Clean logout from the exit keybind; falls back to plain exit without it |
 | `grim`, `slurp`, `wl-clipboard`, `xdg-user-dirs` | Screenshot keybinds |
 | `hyprpicker` | Freezes the screen during area selection so hover states can be captured; selection stays live without it |
@@ -152,5 +151,5 @@ Needed for the wallpaper switcher and recolouring. `install.sh` stops if the mai
 
 The full list is `packages.txt`. `./install.sh --packages` installs all of it, then installs oh-my-posh from the AUR through `paru` or `yay` (or its official installer into `~/.local/bin` if neither is present), and clones oh-my-zsh and the three plugins.
 
-The Waybar launcher buttons also open `brave`, `code`, `obsidian`, `spotify` and `onlyoffice-desktopeditors`, the browser keybind opens `firefox`, and `local/.config/hypr/hyprland.lua` starts `zestbay` and `discord`. Swap them for your own apps.
+The Waybar launcher buttons also open `brave`, `code`, `obsidian`, `spotify` and `onlyoffice-desktopeditors`, the browser keybind opens `firefox`, and Super+Z and Super+F10–F12 drive `zestbay`. Swap them for your own apps.
 

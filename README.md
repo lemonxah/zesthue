@@ -131,13 +131,19 @@ The Waybar launcher buttons also open `brave`, `code`, `obsidian`, `spotify` and
 
 ## Install
 
-On a fresh Arch or CachyOS install:
+On a fresh Arch or CachyOS install, as your normal user (not with `sudo`):
 
 ```
-git clone <this repo> ~/storage/git/zesthue
-cd ~/storage/git/zesthue
-./install.sh --packages
+curl -fsSL https://raw.githubusercontent.com/lemonxah/zesthue/main/install.sh | bash
 ```
+
+That clones the repo to `~/.local/share/zesthue`, installs every package, and links the configs. Keep that folder: the configs are symlinks into it. Running the same command again pulls the latest version and re-links.
+
+| Variant | Command |
+| --- | --- |
+| Configs only, no packages | `curl -fsSL https://raw.githubusercontent.com/lemonxah/zesthue/main/install.sh \| bash -s -- --no-packages` |
+| Clone somewhere else | `curl -fsSL https://raw.githubusercontent.com/lemonxah/zesthue/main/install.sh \| ZESTHUE_DIR=~/storage/git/zesthue bash` |
+| From an existing clone | `./install.sh --packages`, or `./install.sh` to only link the configs |
 
 Then:
 

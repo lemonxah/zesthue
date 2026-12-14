@@ -1,7 +1,34 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+bootstrap() {
+    local url="${ZESTHUE_REPO:-https://github.com/lemonxah/zesthue.git}"
+    local dir="${ZESTHUE_DIR:-$HOME/.local/share/zesthue}"
+    if (( EUID == 0 )); then
+        printf 'Run this as your normal user, not with sudo. It asks for your password when it needs it.\n' >&2
+        exit 1
+    fi
+    if ! command -v git >/dev/null 2>&1; then
+        sudo pacman -S --needed git </dev/tty
+    fi
+    if [[ -d "$dir/.git" ]]; then
+        printf 'Updating zesthue in %s\n' "$dir"
+        git -C "$dir" pull --ff-only
+    else
+        printf 'Downloading zesthue to %s\n' "$dir"
+        mkdir -p "$(dirname "$dir")"
+        git clone --depth 1 "$url" "$dir"
+    fi
+    (( $# )) || set -- --packages
+    exec bash "$dir/install.sh" "$@" </dev/tty
+}
+
+script_path="${BASH_SOURCE[0]:-}"
+if [[ -z "$script_path" || ! -d "$(dirname "$script_path")/home" ]]; then
+    bootstrap "$@"
+fi
+
+repo="$(cd "$(dirname "$script_path")" && pwd)"
 src="$repo/home"
 local_src="$repo/local"
 backup="${XDG_STATE_HOME:-$HOME/.local/state}/zesthue/install-backup-$(date +%Y%m%d-%H%M%S)"
@@ -13,7 +40,7 @@ zsh_plugins=(
 )
 
 usage() {
-    printf 'Usage: %s [--packages]\n\n  --packages  install the packages in packages.txt, oh-my-posh, oh-my-zsh and its plugins first\n' "$(basename "$0")" >&2
+    printf 'Usage: %s [--packages | --no-packages]\n\n  --packages     install the packages in packages.txt, oh-my-posh, oh-my-zsh and its plugins first\n  --no-packages  only link the configs (the default when run from a clone)\n' "$(basename "$0")" >&2
     exit 2
 }
 
@@ -21,6 +48,7 @@ install_packages=0
 for arg in "$@"; do
     case "$arg" in
         --packages) install_packages=1 ;;
+        --no-packages) install_packages=0 ;;
         *) usage ;;
     esac
 done

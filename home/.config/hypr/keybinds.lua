@@ -95,5 +95,24 @@ for i = 1, 9 do
 	hl.bind(mainMod .. " + SHIFT + " .. workspace, hl.dsp.window.move({ workspace = i }))
 end
 
+hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("zbctl toggle"), { description = "Toggle ZestBay UI" })
+
 hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("~/.local/bin/zesthue pick"), { description = "Pick wallpaper" })
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.local/bin/zesthue random"), { description = "Random wallpaper" })
+
+-- Media controlls
+hl.bind(
+	mainMod .. " + F12",
+	hl.dsp.global("zestbay:master-volume-up"),
+	{ repeating = true, locked = true, description = "Master volume up" }
+)
+hl.bind(
+	mainMod .. " + F11",
+	hl.dsp.global("zestbay:master-volume-down"),
+	{ repeating = true, locked = true, description = "Master volume down" }
+)
+hl.bind(
+	mainMod .. " + F10",
+	hl.dsp.global("zestbay:master-volume-mute"),
+	{ locked = true, description = "Mute master volume" }
+)
